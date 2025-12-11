@@ -1,0 +1,13 @@
+[Unit]
+Description=vishmem
+Wants=libvirtd.service
+After=libvirtd.service
+
+[Service]
+ExecStart=/usr/local/bin/ivshmem-server -v -F -M "Aegis;Eagle;Lighning;Hera;Olympus" -l 8M -n 1
+Type=idle
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target
+Alias=ivshmem.service

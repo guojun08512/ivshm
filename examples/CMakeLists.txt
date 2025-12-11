@@ -1,0 +1,5 @@
+add_subdirectory(client_server)
+add_subdirectory(fibonacci)
+add_subdirectory(lockfile)
+# add_subdirectory(acp)
+# add_subdirectory(pub_sub)

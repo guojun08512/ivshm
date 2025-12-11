@@ -1,0 +1,274 @@
+body code {
+	margin: 0;
+	border: 1px solid #ddd;
+	background-color: #f8f8f8;
+	border-radius: 3px;
+	padding: 0;
+}
+
+a {
+	color: #4183c4;
+}
+
+a.el {
+	font-weight: normal;
+}
+
+body, table, div, p, dl {
+	color: #333333;
+	font-family: Helvetica, arial, freesans, clean, sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol';
+	font-size: 15px;
+	font-style: normal;
+	font-variant: normal;
+	font-weight: normal;
+	line-height: 25.5px;
+}
+
+body {
+	background-color: #eee;
+}
+
+div.header {
+	background-image: none;
+	background-color: white;
+	margin: 0px;
+	border: 0px;
+}
+
+div.headertitle {
+	width: 858px;
+	margin: 30px;
+	padding: 0px;
+}
+
+div.toc {
+	background-color: #f8f8f8;
+	border-color: #ddd;
+	margin-right: 10px;
+	margin-left: 20px;
+}
+div.toc h3 {
+	color: #333333;
+	font-family: Helvetica, arial, freesans, clean, sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol';
+	font-size: 18px;
+	font-style: normal;
+	font-variant: normal;
+	font-weight: normal;
+}
+div.toc li {
+	color: #333333;
+	font-family: Helvetica, arial, freesans, clean, sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol';
+	font-size: 12px;
+	font-style: normal;
+	font-variant: normal;
+	font-weight: normal;
+}
+
+.title {
+	font-size: 2.5em;
+	line-height: 63.75px;
+	border-bottom: 1px solid #ddd;
+	margin-bottom: 15px;
+	margin-left: 0px;
+	margin-right: 0px;
+	margin-top: 0px;
+}
+
+.summary {
+	float: none !important;
+	width: auto !important;
+	padding-top: 10px;
+	padding-right: 10px !important;
+}
+
+.summary + .headertitle .title {
+	font-size: 1.5em;
+	line-height: 2.0em;
+}
+
+body h1 {
+	font-size: 2em;
+	line-height: 1.7;
+	border-bottom: 1px solid #eee;
+	margin: 1em 0 15px;
+	padding: 0;
+	overflow: hidden;
+}
+
+body h2 {
+	font-size: 1.5em;
+	line-height: 1.7;
+	margin: 1em 0 15px;
+	padding: 0;
+}
+
+pre.fragment {
+	font-family: Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+	font-size: 13px;
+	font-style: normal;
+	font-variant: normal;
+	font-weight: normal;
+	line-height: 19px;
+}
+
+table.doxtable th {
+	background-color: #f8f8f8;
+	color: #333333;
+	font-size: 15px;
+}
+
+table.doxtable td, table.doxtable th {
+	border: 1px solid #ddd;
+}
+
+#doc-content {
+	background-color: #fff;
+	width: 918px;
+	height: auto !important;
+	margin-left: 320px !important;
+}
+
+div.contents {
+	width: 858px;
+	margin: 30px;
+}
+
+div.line {
+	font-family: Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+	font-size: 13px;
+	font-style: normal;
+	font-variant: normal;
+	font-weight: normal;
+	line-height: 19px;
+}
+
+tt, code, pre {
+	font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+	font-size: 12px;
+}
+
+div.fragment {
+	background-color: #f8f8f8;
+	border: 1px solid #ddd;
+	font-size: 13px;
+	line-height: 19px;
+	overflow: auto;
+	padding: 6px 10px;
+	border-radius: 3px;
+}
+
+#topbanner {
+	position: fixed;
+	margin: 15px;
+	z-index: 101;
+}
+
+#projectname
+{
+	font-family: Helvetica, arial, freesans, clean, sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol';
+	font-size: 38px;
+	font-weight: bold;
+	line-height: 63.75px;
+	margin: 0px;
+	padding: 2px 0px;
+}
+
+#projectbrief
+{
+	font-family: Helvetica, arial, freesans, clean, sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol';
+	font-size: 16px;
+	line-height: 22.4px;
+	margin: 0px 0px 13px 0px;
+	padding: 2px;
+}
+
+/* side bar and search */
+
+#side-nav
+{
+	padding: 10px 0px 20px 20px;
+	border-top: 60px solid #2980b9;
+	background-color: #343131;
+	width: 300px !important;
+	height: 100% !important;
+	position: fixed;
+}
+
+#nav-tree
+{
+	background-color: transparent;
+	background-image: none;
+	height: 100% !important;
+}
+
+#nav-tree .label
+{
+	font-family: Helvetica, arial, freesans, clean, sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol';
+	line-height: 25.5px;
+	font-size: 15px;
+}
+
+#nav-tree
+{
+	color: #b3b3b3;
+}
+
+#nav-tree .selected {
+	background-image: none;
+}
+
+#nav-tree a
+{
+	color: #b3b3b3;
+}
+
+#github
+{
+	position: fixed;
+	left: auto;
+	right: auto;
+	width: 250px;
+}
+
+#MSearchBox
+{
+	margin: 20px;
+	left: 40px;
+	right: auto;
+	position: fixed;
+	width: 180px;
+}
+
+#MSearchField
+{
+	width: 121px;
+}
+
+#MSearchResultsWindow
+{
+	left: 45px !important;
+}
+
+#nav-sync
+{
+	display: none;
+}
+
+.ui-resizable .ui-resizable-handle
+{
+	width: 0px;
+}
+
+#nav-path
+{
+	display: none;
+}
+
+/* external link icon */
+div.contents a[href ^= "http"]:after {
+     content: " " url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAVklEQVR4Xn3PgQkAMQhDUXfqTu7kTtkpd5RA8AInfArtQ2iRXFWT2QedAfttj2FsPIOE1eCOlEuoWWjgzYaB/IkeGOrxXhqB+uA9Bfcm0lAZuh+YIeAD+cAqSz4kCMUAAAAASUVORK5CYII=);
+}
+
+.gitlablogo {
+	content: url(data:image/png;base64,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);
+}

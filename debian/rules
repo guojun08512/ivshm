@@ -1,0 +1,24 @@
+#!/usr/bin/make -f
+PKGDIR=debian/tmp
+%:
+	dh $@
+
+PACKAGE_NAME := $(shell dpkg-parsechangelog --show-field Source)
+file_path = debian/gen_module_lockfile.py
+
+check-file-exists:
+	@test -e $(file_path) && echo "File exists!" || wget --http-user=visiter  --http-password=qiqJad-zahnuk-minta8 -v http://gitlab.sinsegye.com.cn:8082/artifactory/generic-local/release/lockfile/default/gen_module_lockfile.py -P /
+
+binary: check-file-exists
+	mkdir -p debian/ivshmem/usr/local/
+	cp -r bin debian/ivshmem/usr/local/
+	cp -r lib debian/ivshmem/usr/local/
+	python3 gen_module_lockfile.py --debianroot 'debian/${PACKAGE_NAME}' --modulename '${PACKAGE_NAME}'	
+	dh_installinit
+	dh_installchangelogs
+	dh_installsystemd
+	dh_listpackages
+	dh_gencontrol
+	dh_installinfo
+	dh_installdeb
+	dh_builddeb

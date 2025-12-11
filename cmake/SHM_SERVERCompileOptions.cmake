@@ -1,0 +1,45 @@
+
+if (NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+message(STATUS "SHM_SERVICE Build Type: ${CMAKE_BUILD_TYPE}")
+
+if(CONAN_SETTINGS_ARCH MATCHES "x86_64")
+    if (CMAKE_BUILD_TYPE MATCHES "Release|release")
+        if(DEFINED SLOG_BUILD_WINDOWS_LIBS)
+            set(CMAKE_EXTRA_C_FLAGS "/guard:cf-")
+            set(CMAKE_EXTRA_CXX_FLAGS "/guard:cf-")
+        else()
+            set(CMAKE_EXTRA_C_FLAGS "-fPIC -Wall -Wno-reorder -Werror")
+            set(CMAKE_EXTRA_CXX_FLAGS "-fPIC -Wall -Wno-reorder -Werror")
+        endif()
+    else()
+        set(BUILD_UNITTEST ON)
+        if(DEFINED SLOG_BUILD_WINDOWS_LIBS)
+            set(CMAKE_EXTRA_C_FLAGS "/guard:cf-")
+            set(CMAKE_EXTRA_CXX_FLAGS "/guard:cf-")
+        else()
+            set(CMAKE_EXTRA_C_FLAGS " -g -O0 --coverage -fprofile-arcs -ftest-coverage -Wno-reorder -Werror")
+            set(CMAKE_EXTRA_CXX_FLAGS " -g -O0 --coverage -fprofile-arcs -ftest-coverage -Wno-reorder -Werror")
+        endif()
+    endif()
+else()
+    message(FATAL_ERROR "Unsupported platform")
+endif()
+
+set(LIBRARY_OUTPUT_PATH    ${CMAKE_BINARY_DIR}/bin)
+set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR}/bin)
+set(LIBIPC_PROJECT_DIR     ${PROJECT_SOURCE_DIR})
+
+
+set(CMAKE_C_FLAGS "${CMAKE_EXTRA_C_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_EXTRA_CXX_FLAGS}")
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_CXX_STANDARD 17)
+
+if(CMAKE_INSTALL_PREFIX STREQUAL "/usr/local")
+    set(CMAKE_INSTALL_PREFIX ${PROJECT_BINARY_DIR}/install)
+endif()
+message(STATUS "SHM_SERVICE Install Directory:" ${CMAKE_INSTALL_PREFIX})

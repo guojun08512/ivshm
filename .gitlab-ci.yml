@@ -1,0 +1,134 @@
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+  GIT_DEPTH: 3
+  CONAN_LOCATION: "sconan"
+  CONAN_USERNAME: "sinsegye"
+  CONAN_PACKAGE_NAME: "ivshm"
+
+include:
+  - project: "${GITLAB_CONAN_CI_TEMPLATE}"
+    ref: 1.4.1
+    file: ".gitlab-ci-conan-upload.yml"
+
+build:
+  stage: build
+  script:
+    - ./commitlint.sh
+    - ./cpplint.sh
+    - ./build.sh -t x64 -b debug
+    - ./clang-tidy.sh
+  only:
+    refs:
+      - pushes
+
+build_windows:
+  stage: build
+  script:
+    - bash -c "./build.sh -t win64"
+  only:
+    refs:
+      - pushes
+  tags:
+    - windows10_runner
+
+conan_package:test:
+  stage: build
+  variables:
+    CONAN_BUILD_TYPE: "Release"
+    CUSTOM_VERSION: "0.0.2-test"
+    CONAN_CHANNEL: "test"
+    HOST: "x64"
+    CONAN_PACKAGE_TEST: "True"
+  extends: .conan_upload:base
+  script:
+    - echo "do upload x64 conan package test"
+  only:
+    refs:
+      - pushes
+
+conan_package:test:windows:shared:
+  stage: build
+  variables:
+    CONAN_BUILD_TYPE: "Release"
+    CUSTOM_VERSION: "0.0.0"
+    CONAN_CHANNEL: "test"
+  script:
+    - echo "do upload vs19 conan package test"
+    - bash -c 'sed -i "s/(get_version(),False)/(\"${CI_COMMIT_REF_NAME}\",False)/" conanfile.py'
+    - bash -c 'sed -i "s/branch = \"master\"/branch = \"${CI_COMMIT_REF_NAME}\"/" conanfile.py'
+    - bash -c 'sed -i "s/self.source_folder/\"${CONAN_PACKAGE_NAME}\"/" conanfile.py'
+    - bash -c 'echo "${CONAN_USERNAME}/${CONAN_CHANNEL}"'
+    - bash -c 'conan create . ${CONAN_USERNAME}/${CONAN_CHANNEL} -pr:h=vs19 -pr:b=vs19 -s build_type=${CONAN_BUILD_TYPE} -o shared=True --build missing'
+  only:
+    refs:
+      - pushes
+  tags:
+    - windows10_runner
+
+conan_package:release:x64:shared:
+  stage: deploy
+  variables:
+    CONAN_BUILD_TYPE: "Release"
+    HOST: "x64"
+    CONAN_ROBOT: "https://open.feishu.cn/open-apis/bot/v2/hook/24fefb45-9328-46e5-8deb-7d438cc38584"
+    CONAN_EXTEND_OPTION: "-o shared=True"
+  extends: .conan_upload:base
+  script:
+    - echo "do upload x64 release conan package"
+    - conan install ${CONAN_PACKAGE_FULL_NAME} -pr:h=x64 -pr:b=x64 -s build_type=${CONAN_BUILD_TYPE} ${CONAN_EXTEND_OPTION} -if=ivshm
+    # - tar -czvf ivshm.tar.gz ivshm
+    # - curl -f -u${JFROG_LOGIN_USER}:${JFROG_LOGIN_PASS} -T ./ivshm.tar.gz "http://gitlab.sinsegye.com.cn:8081/artifactory/generic-local/release/ivshm/linux_x86-64/${CI_COMMIT_TAG}/shared/${CONAN_BUILD_TYPE}/ivshm-${CI_COMMIT_TAG}.tar.gz" -v
+    # - curl -f -u${JFROG_LOGIN_USER}:${JFROG_LOGIN_PASS} -T ./ivshm.tar.gz "http://gitlab.sinsegye.com.cn:8081/artifactory/generic-local/release/ivshm/linux_x86-64/latest/shared/${CONAN_BUILD_TYPE}/ivshm-${CI_COMMIT_TAG}.tar.gz" -v
+  only:
+    - tags
+  tags:
+    - opdocker
+
+conan_package:debug:x64:
+  stage: deploy
+  variables:
+    CONAN_BUILD_TYPE: "Debug"
+    HOST: "x64"
+  extends: .conan_upload:base
+  script:
+    - echo "do upload x64 debug conan package"
+  only:
+    - tags
+
+conan_package:release:x64:
+  stage: deploy
+  variables:
+    CONAN_BUILD_TYPE: "Release"
+    HOST: "x64"
+    CONAN_ROBOT: "https://open.feishu.cn/open-apis/bot/v2/hook/24fefb45-9328-46e5-8deb-7d438cc38584"
+  extends: .conan_upload:base
+  script:
+    - echo "do upload x64 release conan package"
+    - conan install ${CONAN_PACKAGE_FULL_NAME} -if .
+    - curl -u${ARTIFACTORY_CONAN_USER}:${ARTIFACTORY_CONAN_PASS} -T deb/ivshmem_*.deb "http://gitlab.sinsegye.com.cn:8081/artifactory/si-debian-release-ecs/so/${CONAN_PACKAGE_NAME}/${CI_COMMIT_TAG}/x64-release/" --fail
+  only:
+    - tags
+
+conan_package:release:x64:shared:windows:
+  stage: deploy
+  variables:
+    CONAN_BUILD_TYPE: "Release"
+    CONAN_CHANNEL: "stable"
+  script:
+    - echo "do upload vs19 conan package test"
+    - bash -c 'sed -i "s/(get_version(),False)/(\"${CI_COMMIT_TAG}\",False)/" conanfile.py'
+    - bash -c 'sed -i "s/branch = \"master\"/branch = \"${CI_COMMIT_TAG}\"/" conanfile.py'
+    - bash -c 'sed -i "s/self.source_folder/\"${CONAN_PACKAGE_NAME}\"/" conanfile.py'
+    - bash -c 'echo "${CONAN_USERNAME}/${CONAN_CHANNEL}"'
+    - bash -c 'conan create . ${CONAN_USERNAME}/${CONAN_CHANNEL} -pr:h=vs19 -pr:b=vs19 -s build_type=${CONAN_BUILD_TYPE} -o shared=True --build missing'
+    - bash -c "conan user -c"
+    - bash -c 'CONAN_LOGIN_USERNAME=${ARTIFACTORY_CONAN_USER} CONAN_PASSWORD=${ARTIFACTORY_CONAN_PASS} conan upload "${CONAN_PACKAGE_NAME}/${CI_COMMIT_TAG}@${CONAN_USERNAME}/${CONAN_CHANNEL}" --all -c --remote=${CONAN_LOCATION}'
+    - bash -c 'conan install ivshm/${CI_COMMIT_TAG}@${CONAN_USERNAME}/${CONAN_CHANNEL} -pr:h=vs19 -pr:b=vs19 -o shared=True -s build_type=${CONAN_BUILD_TYPE} -if=ivshm'
+    - bash -c 'tar -czvf ivshm.tar.gz ivshm'
+    - bash -c 'curl -f -u${JFROG_LOGIN_USER}:${JFROG_LOGIN_PASS} -T ./ivshm.tar.gz "http://gitlab.sinsegye.com.cn:8081/artifactory/si-debian-release-ecs/so/${CONAN_PACKAGE_NAME}/windows_x86-64/${CI_COMMIT_TAG}/shared/${CONAN_BUILD_TYPE}/ivshm-${CI_COMMIT_TAG}.tar.gz" -v'
+    - bash -c 'curl -f -u${JFROG_LOGIN_USER}:${JFROG_LOGIN_PASS} -T ./ivshm.tar.gz "http://gitlab.sinsegye.com.cn:8081/artifactory/si-debian-release-ecs/so/${CONAN_PACKAGE_NAME}/windows_x86-64/latest/shared/${CONAN_BUILD_TYPE}/ivshm-${CI_COMMIT_TAG}.tar.gz" -v'
+  only:
+    - tags
+  tags:
+    - windows10_runner
+

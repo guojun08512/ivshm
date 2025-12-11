@@ -1,0 +1,9 @@
+Source: ivshm
+Section: devel
+Priority: optional
+Maintainer: Your name <custom@sinsegye.com.cn>
+
+Package: ivshmem
+Architecture: amd64
+Description: Sinsegye Linux component template
+ Sinsegye Linux component template
