@@ -32,7 +32,7 @@ def get_debian_version():
 class shm_serviceConan(ConanFile):
     name = "ivshm"
     branch = "master"
-    url = "https://codeup.sinsegye.com.cn/automation/so/mom/ivshm.git"
+    url = "https://github.com/guojun08512/ivshm.git"
     generators = "cmake", "cmake_find_package", "cmake_paths"
     settings = "os", "arch", "compiler", "build_type"
     debian_version = ""
@@ -60,8 +60,8 @@ class shm_serviceConan(ConanFile):
         self.debian_version = self._semver.version
 
     def source(self):
-        self.run("git clone https://GIT_ACCESS_TOKEN:%s@codeup.sinsegye.com.cn/automation/so/mom/ivshm.git && cd ivshm && git checkout %s" %
-                 (tools.get_env("GIT_ACCESS_TOKEN"), self.branch))
+        self.run("git clone https://github.com/guojun08512/ivshm.git && cd ivshm && git checkout %s" %
+                 (self.branch))
 
     def system_requirements(self):
         installer = SystemPackageTool()
